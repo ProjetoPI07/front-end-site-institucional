@@ -1,0 +1,931 @@
+# Especificação reversa e avaliação do protótipo ConstruMóveis.
+# Fonte normativa: AGENTS.md. Código avaliado: src/App.tsx e src/index.css.
+spec:
+  schema: "construimoveis.site-spec/v1"
+  id: "constru-moveis-site-institucional"
+  version: "1.0.0"
+  generated_at: "2026-12-02"
+  language: "pt-BR"
+  status: "avaliado"
+  source_of_truth: "AGENTS.md"
+  summary: >
+    SPA institucional responsiva da ConstruMóveis, com Home, Catálogo e
+    Detalhe do produto, busca, filtros, formulário de contato/orçamento,
+    WhatsApp contextual, controle de zoom e layout adaptável. O projeto é um
+    protótipo funcional sem backend, persistência ou envio real de dados.
+
+  compliance_summary:
+    functional_requirements:
+      total: 13
+      implemented: 11
+      partial: 2
+      not_implemented: 0
+    non_functional_requirements:
+      total: 5
+      implemented: 4
+      partial: 1
+      not_implemented: 0
+    findings:
+      high: 1
+      medium: 2
+      low: 6
+      info: 1
+
+  evaluation_method:
+    - "Leitura de AGENTS.md e confronto com src/App.tsx, src/index.css, index.html, vite.config.ts, package.json e .figma/make/site.json."
+    - "Execução de build de produção, checagem de tipos e checagem de formatação."
+    - "Inspeção estática de fluxos, acessibilidade e breakpoints; sem teste visual em navegador nesta análise."
+
+project:
+  name: "ConstruMóveis"
+  type: "SPA institucional responsiva"
+  phase: "protótipo funcional"
+  objective: >
+    Apresentar a empresa, permitir a descoberta de ferramentas para marcenaria
+    e produção moveleira, orientar a escolha por categoria, medida e aplicação e
+    gerar solicitações de contato ou orçamento.
+  audience:
+    - "Marcenarias"
+    - "Profissionais de produção moveleira"
+    - "Visitantes interessados em fresas, brocas e ferramentas"
+  in_scope:
+    - "Navegação entre Home, Catálogo e Detalhe do produto."
+    - "Busca por nome, categoria e medida/perfil."
+    - "Filtros por categoria e estado vazio."
+    - "Modal de contato e orçamento com validação local."
+    - "WhatsApp com mensagem contextual."
+    - "Controle de zoom entre 80% e 120%."
+    - "Layout para desktop, tablet, mobile e mobile estreito."
+  out_of_scope:
+    - "Backend, banco de dados, CMS e painel administrativo."
+    - "Autenticação e área logada."
+    - "Envio real do formulário e persistência de dados."
+    - "Rotas por URL e histórico de navegação."
+    - "Carrinho de compras e checkout."
+
+stack:
+  runtime:
+    - "React 19"
+    - "React DOM 19"
+  language: "TypeScript 5.7"
+  bundler: "Vite 8.1.7"
+  styling:
+    - "CSS global em src/index.css"
+    - "Tailwind CSS 4 via @tailwindcss/vite"
+  font: "Inter, carregada pelo Google Fonts"
+  formatter: "oxfmt"
+  package_manager: "pnpm"
+  pinned_toolchain:
+    node: "22"
+    pnpm: "10.34.3"
+    source: ".mise.toml"
+  scripts:
+    dev: "vite"
+    build: "vite build"
+    preview: "vite preview"
+    format: "oxfmt"
+  development_server:
+    managed_by: "Figma Make"
+    port_env: "PORT"
+    default_port: 8443
+    policy: "Não iniciar servidor concorrente; a prévia é supervisionada pelo Figma Make."
+
+architecture:
+  entrypoint: "src/main.tsx"
+  application: "src/App.tsx"
+  global_styles: "src/index.css"
+  html_shell: "index.html"
+  asset_directory: "public/assets"
+  routing:
+    type: "estado local"
+    state: "Page = 'home' | 'catalog' | 'detail'"
+    url_sync: false
+    scroll_behavior: "window.scrollTo({ top: 0, behavior: 'smooth' }) em toda navegação"
+  shared_state:
+    - name: "page"
+      description: "Tela lógica atual."
+    - name: "selectedProduct"
+      description: "Produto resolvido por id ao abrir o detalhe."
+    - name: "contactProduct"
+      description: "Produto opcional associado ao modal de contato."
+    - name: "modalOpen"
+      description: "Visibilidade do modal de contato/orçamento."
+    - name: "activeCategory"
+      description: "Categoria ativa do catálogo."
+    - name: "search"
+      description: "Termo de busca compartilhado entre cabeçalho, catálogo e menu mobile."
+  components:
+    - name: "App"
+      responsibility: "Estado global, navegação, composição das telas, WhatsApp e modal."
+    - name: "Header"
+      responsibility: "Logo, busca, zoom, navegação desktop, menu de categorias, menu mobile e faixa de atalhos."
+    - name: "Home"
+      responsibility: "Carrossel manual, produtos em destaque, seção de qualidade, categorias e CTAs."
+    - name: "Catalog"
+      responsibility: "Filtros por categoria, busca combinada, contagem de resultados e estado vazio."
+    - name: "Detail"
+      responsibility: "Galeria, informações do produto, quantidade, orçamento e acordeão de dúvidas."
+    - name: "ProductCard"
+      responsibility: "Imagem, categoria, nome, medida, resumo, acesso ao detalhe e contato."
+    - name: "ContactModal"
+      responsibility: "Formulário, validação local, confirmação e fechamento acessível."
+    - name: "Footer"
+      responsibility: "Contatos, horário, logo vertical, copyright e retorno ao topo."
+    - name: "Icon"
+      responsibility: "Conjunto de ícones SVG inline, decorativos por padrão."
+
+design_system:
+  colors:
+    navy: "#123d70"
+    navy_dark: "#0c294c"
+    blue: "#2678b9"
+    orange: "#ff9100"
+    whatsapp_green: "#25d366"
+    background: "#ffffff"
+    ink: "#303240"
+    muted: "#697386"
+    line: "#cfcfcf"
+    surface: "#f2f2f2"
+    surface_blue: "#eaf2f8"
+    success: "#2f7d32"
+    error: "#b42318"
+  typography:
+    family: "Inter"
+    fallback: "Arial, sans-serif"
+    body_size: "17px"
+    rule: "Textos originalmente menores que 20px foram ampliados em 3px e não devem ser reduzidos sem solicitação."
+  layout:
+    shell_desktop: "min(1180px, calc(100% - 48px))"
+    shell_mobile: "min(100% - 32px, 620px)"
+    shell_narrow: "calc(100% - 24px)"
+    focus_visible: "outline de 3px em laranja translúcido"
+  breakpoints:
+    desktop:
+      range: "> 1050px"
+      behavior: "Navegação desktop completa e grades com múltiplas colunas."
+    tablet:
+      range: "<= 1050px"
+      behavior: "Menu principal mobile, grades reduzidas e zoom preservado."
+    mobile:
+      range: "<= 760px"
+      behavior: "Conteúdo em uma coluna, busca dentro do menu, faixa de atalhos oculta e modal adaptado."
+    narrow_mobile:
+      range: "<= 400px"
+      behavior: "Logo e controle de zoom compactados; tipografia e imagens ajustadas."
+  logos:
+    header: "/assets/logo-horizontal.png"
+    footer: "/assets/logo-vertical-transparent.png"
+  product_images:
+    - "/assets/familia-fresas.webp"
+    - "/assets/familia-brocas.webp"
+    - "/assets/familia-router.webp"
+    - "/assets/familia-acabamento.webp"
+    - "/assets/cola-ambar.webp"
+  image_policy:
+    - "Imagens de produto representam famílias de ferramentas, não cada SKU dimensional."
+    - "Priorizar imagens locais e WebP otimizado."
+    - "Imagens informativas devem ter alt descritivo; imagens decorativas devem usar alt vazio ou aria-hidden."
+
+data:
+  product_model:
+    source: "src/App.tsx"
+    fields:
+      - name: "id"
+        type: "number"
+        required: true
+        constraints: "Único e estável."
+      - name: "name"
+        type: "string"
+        required: true
+        constraints: "Nome comercial aprovado."
+      - name: "category"
+        type: "string"
+        required: true
+        constraints: "Uma das categorias derivadas de products."
+      - name: "size"
+        type: "string"
+        required: true
+        constraints: "Medida, perfil ou aplicação resumida."
+      - name: "summary"
+        type: "string"
+        required: true
+        constraints: "Descritivo, sem inventar especificações técnicas."
+      - name: "image"
+        type: "string"
+        required: true
+        constraints: "Asset local válido ou URL HTTPS confiável."
+      - name: "featured"
+        type: "boolean"
+        required: false
+        constraints: "Quando true, entra na seleção da Home."
+  catalog:
+    total: 24
+    unique_ids: true
+    categories:
+      source: "Array.from(new Set(products.map(product => product.category)))"
+      values:
+        - "Fresas"
+        - "Brocas"
+        - "Ferramentas"
+      distribution:
+        Fresas: 12
+        Brocas: 7
+        Ferramentas: 5
+    featured_ids:
+      - 1
+      - 4
+      - 13
+      - 23
+    featured_count: 4
+  slides:
+    count: 3
+    navigation: "manual"
+    controls:
+      - "seta anterior"
+      - "seta próxima"
+      - "indicadores"
+    notes:
+      - "O campo productId existe nos slides, mas não é consumido pela Home."
+  data_quality:
+    status: "partial"
+    notes:
+      - "Todos os ids são únicos e todas as categorias são válidas."
+      - "Os itens 18 e 24 usam valores de size que não indicam claramente medida, perfil ou aplicação (ver FIND-09)."
+
+functional_requirements:
+  - id: "RF-01"
+    title: "Navegação principal"
+    status: "implemented"
+    rules:
+      - "Oferecer três telas lógicas: home, catalog e detail."
+      - "Controlar a navegação por estado React no componente App."
+      - "Rolar suavemente para o topo em toda troca de tela."
+      - "Ao voltar para a Home, limpar busca e categoria ativa."
+      - "Resolver o produto do detalhe pelo id."
+      - "O CTA 'Conhecer produtos' do banner deve abrir o Catálogo, não um detalhe."
+      - "O botão 'Voltar ao topo' deve usar seta apontando para cima."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        page é controlado por useState em App. navigate() resolve detalhes por
+        id, limpa search/activeCategory ao ir para home e chama scrollTo com
+        behavior smooth. O CTA do hero chama onCatalog() e o rodapé usa o ícone
+        arrow-up.
+      notes:
+        - "O botão 'Voltar ao topo' do rodapé reutiliza navigate('home'); ver FIND-08."
+
+  - id: "RF-02"
+    title: "Cabeçalho"
+    status: "implemented"
+    rules:
+      - "A logo deve levar para a Home."
+      - "'Sobre nós' deve permanecer em uma única linha."
+      - "O item 'Catálogo' deve abrir a tela de produtos."
+      - "'Entre em contato' deve abrir o modal."
+      - "O texto de 'Entre em contato' deve ser azul e bold no estado normal."
+      - "O laranja deve aparecer nesse CTA somente no hover ou foco equivalente."
+      - "O cabeçalho deve permanecer utilizável sem sobreposição nos breakpoints suportados."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        A logo chama onNavigate('home'), .desktop-nav usa white-space: nowrap,
+        o CTA .small-cta usa var(--navy) e font-weight 700, e o hover troca para
+        laranja mantendo fundo transparente. O modal é aberto por onContact.
+      notes:
+        - "A sobreposição visual em todos os breakpoints foi avaliada por inspeção de CSS, não por captura em navegador."
+
+  - id: "RF-03"
+    title: "Menu de categorias"
+    status: "implemented"
+    rules:
+      - "O botão 'Categorias' alterna o menu com um clique."
+      - "Um segundo clique no mesmo botão fecha o menu."
+      - "Um clique fora do botão e do painel fecha o menu."
+      - "Um clique em uma categoria abre o Catálogo, aplica a categoria e fecha o menu."
+      - "Quando a lista ultrapassar a altura disponível, o painel deve usar rolagem interna."
+      - "O painel não deve obrigar o usuário a rolar a página inteira para alcançar o último item."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        categoriesOpen alterna por clique; um listener de mousedown fecha ao
+        clicar fora de categoryMenuRef; cada item chama onNavigate('catalog',
+        category) e fecha o menu. .dropdown define max-height e overflow-y.
+      notes: []
+
+  - id: "RF-04"
+    title: "Faixa abaixo do cabeçalho"
+    status: "partial"
+    rules:
+      - "A faixa escura deve exibir exatamente três atalhos."
+      - "'Fresas' abre o Catálogo filtrado por Fresas."
+      - "'Brocas' abre o Catálogo filtrado por Brocas."
+      - "'Ferramentas' abre o Catálogo completo, sem impor categoria."
+      - "Em telas pequenas a faixa pode ser ocultada para preservar espaço."
+    evaluation:
+      status: "partial"
+      evidence: >
+        A faixa contém exatamente Fresas, Brocas e Ferramentas; os dois
+        primeiros passam categoria e o terceiro chama onNavigate('catalog')
+        sem contexto. A faixa é oculta em max-width 760px.
+      failed_rules:
+        - rule: "Ferramentas abre o Catálogo completo, sem impor categoria."
+          status: "fail"
+          reason: >
+            navigate('catalog') sem contexto não limpa activeCategory. Se o
+            catálogo já estiver filtrado por Fresas ou Brocas, o atalho
+            Ferramentas mantém o filtro ativo (FIND-02).
+
+  - id: "RF-05"
+    title: "Controle de zoom"
+    status: "implemented"
+    rules:
+      - "Ordem visual: símbolo de mais, lupa e símbolo de menos."
+      - "Mais aumenta o zoom em passos de 10%."
+      - "Menos reduz o zoom em passos de 10%."
+      - "A lupa restaura o zoom para 100%."
+      - "Zoom mínimo de 80% e máximo de 120%."
+      - "O controle inicia em 100%."
+      - "O botão de aumentar fica desabilitado em 120%."
+      - "O botão de diminuir fica desabilitado em 80%."
+      - "Cada botão deve ter nome acessível e title."
+      - "A lupa deve informar o percentual atual no texto acessível."
+      - "O zoom deve afetar a página inteira."
+      - "O controle deve caber no cabeçalho em desktop, tablet e mobile."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        O estado zoom inicia em 1, changeZoom usa passos de 0.1 com clamp entre
+        0.8 e 1.2, e o reset define 1. Os botões usam disabled nos limites,
+        aria-label e title; a lupa inclui o percentual no aria-label. O CSS zoom
+        é aplicado em document.documentElement.
+      notes:
+        - "A propriedade CSS zoom é adequada ao Chromium usado pela prévia, conforme limitação conhecida do projeto."
+
+  - id: "RF-06"
+    title: "Busca"
+    status: "implemented"
+    rules:
+      - "A busca do cabeçalho deve enviar o usuário ao Catálogo."
+      - "A busca deve ignorar diferenças entre maiúsculas e minúsculas com locale pt-BR."
+      - "O termo deve ser comparado com nome, categoria e medida/perfil."
+      - "Busca e categoria podem atuar simultaneamente."
+      - "Quando nenhum item corresponder, deve ser exibido o estado vazio."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        O formulário do cabeçalho chama onNavigate('catalog'). Catalog aplica
+        toLocaleLowerCase('pt-BR') no termo e em name + category + size, combina
+        o resultado com activeCategory e renderiza .empty-state quando o array
+        filtrado fica vazio.
+      notes:
+        - "A busca não compara o campo summary; isso está alinhado ao requisito."
+
+  - id: "RF-07"
+    title: "Filtros do catálogo"
+    status: "implemented"
+    rules:
+      - "'Todas as categorias' remove a categoria ativa."
+      - "Clicar em uma categoria aplica o filtro."
+      - "Clicar novamente na categoria ativa remove esse filtro."
+      - "O total de resultados deve ser atualizado."
+      - "A interface deve indicar quando existem filtros ativos."
+      - "O filtro mobile deve abrir e fechar pelo botão 'Filtrar produtos'."
+      - "Limpar categoria não deve apagar silenciosamente o texto digitado na busca."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        setActiveCategory('') implementa 'Todas as categorias'; a categoria
+        ativa alterna para '' no segundo clique; o total usa filtered.length; o
+        selo 'Filtros ativos' aparece com categoria ou busca; filtersOpen
+        controla o painel mobile. As ações de limpar categoria não alteram
+        search.
+      notes:
+        - "A ação 'Limpar filtros' do estado vazio também só limpa a categoria; ver FIND-04."
+
+  - id: "RF-08"
+    title: "Home"
+    status: "partial"
+    rules:
+      - "O banner deve funcionar como carrossel manual."
+      - "Setas anterior/próximo e indicadores devem mudar o slide."
+      - "O CTA do banner deve abrir o Catálogo."
+      - "'Principais produtos' deve renderizar os itens com featured: true."
+      - "'Ver catálogo completo' deve abrir todos os produtos."
+      - "'Explore por categoria' deve usar categorias derivadas dos produtos."
+      - "Os CTAs de orçamento devem abrir o modal."
+    evaluation:
+      status: "partial"
+      evidence: >
+        Home usa slides com setas e dots; o CTA chama onCatalog(); a grade filtra
+        featured; a seção de categorias percorre categories; os CTAs de orçamento
+        chamam onContact.
+      failed_rules:
+        - rule: "'Ver catálogo completo' deve abrir todos os produtos."
+          status: "partial"
+          reason: >
+            O CTA chama onCatalog() sem limpar search. Se houver um termo não
+            submetido no campo de busca do cabeçalho, o catálogo abre filtrado
+            em vez de exibir os 24 produtos (FIND-05).
+
+  - id: "RF-09"
+    title: "Cards de produto"
+    status: "implemented"
+    rules:
+      - "Exibir imagem, categoria, nome, medida/perfil, descrição, ação de detalhe e ação de contato."
+      - "O clique no título ou na imagem abre o detalhe."
+      - "O botão de contato abre o modal com o produto associado."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        ProductCard renderiza imagem em button com aria-label, categoria, título
+        em button, size, summary e outline-button de contato. Imagem e título
+        chamam onDetail; contato chama onContact com o produto.
+
+  - id: "RF-10"
+    title: "Detalhe do produto"
+    status: "implemented"
+    rules:
+      - "Mostrar categoria, nome, descrição, linha/medida e imagem."
+      - "O botão de retorno deve abrir o Catálogo."
+      - "A quantidade inicial deve ser 1."
+      - "A quantidade nunca pode ficar abaixo de 1."
+      - "'Solicitar orçamento' deve abrir o modal com o produto preenchido."
+      - "O acordeão deve permitir abrir e fechar cada resposta."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        Detail exibe categoria, nome, summary, size, imagem e aplicação. O
+        breadcrumb chama onBack para o catálogo; quantity inicia em 1 e usa
+        Math.max(1, quantity - 1); o CTA chama onContact com o produto; o
+        acordeão alterna openFaq e permite fechar o item aberto.
+      notes:
+        - "A galeria é montada com uma única imagem do produto; o requisito pede imagem, não múltiplas imagens."
+
+  - id: "RF-11"
+    title: "Modal de contato e orçamento"
+    status: "implemented"
+    rules:
+      - "Receber opcionalmente um produto."
+      - "Com produto, mostrar imagem e nome e preencher 'Peças de interesse'."
+      - "Campos obrigatórios: nome da empresa e celular."
+      - "Validar celular com pelo menos dez dígitos após remover caracteres não numéricos."
+      - "Exibir erros junto ao campo e usar aria-invalid/aria-describedby."
+      - "Fechar pelo botão de fechar, pela tecla Escape e por clique no backdrop."
+      - "Ao abrir, enviar o foco inicial para o botão de fechar."
+      - "Bloquear a rolagem do body enquanto aberto."
+      - "Um envio válido mostra confirmação local."
+      - "Não afirmar que houve envio real."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        ContactModal recebe product opcional, mostra selected-product e usa
+        defaultValue em 'Peças de interesse'. submit() valida nome e telefone
+        com pelo menos 10 dígitos, grava erros por campo com aria-invalid e
+        aria-describedby. O efeito foca closeRef, adiciona modal-open ao body,
+        escuta Escape e remove tudo no cleanup. O backdrop fecha por mousedown no
+        próprio backdrop. O sucesso informa que o protótipo validou o
+        preenchimento e que a integração será configurada no ambiente final.
+      notes:
+        - "O texto 'Solicitação registrada' é acompanhado da ressalva explícita de que não houve integração de envio."
+
+  - id: "RF-12"
+    title: "WhatsApp"
+    status: "implemented"
+    rules:
+      - "O botão flutuante deve permanecer visível em todas as telas."
+      - "Abrir nova aba para https://wa.me/55119950015204."
+      - "Codificar a mensagem com encodeURIComponent."
+      - "Mencionar o produto no detalhe, a categoria no catálogo filtrado e a ConstruMóveis nos demais casos."
+      - "Usar target='_blank' e rel='noreferrer'."
+      - "Exibir círculo verde, borda branca e telefone branco."
+      - "O nome acessível deve identificar ConstruMóveis e WhatsApp."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        O link fixo usa o número 55119950015204, text com encodeURIComponent,
+        target _blank, rel noreferrer e aria-label 'Falar com a ConstruMóveis
+        pelo WhatsApp'. whatsappContext prioriza detalhe, depois activeCategory e,
+        por fim, a mensagem geral. O SVG tem circle #25d366, stroke branco e
+        telefone branco.
+      notes: []
+
+  - id: "RF-13"
+    title: "Rodapé"
+    status: "implemented"
+    rules:
+      - "Exibir celular (11) 995001-5204."
+      - "Exibir atendimento de segunda a sexta, das 7h às 19h."
+      - "Exibir copyright © 2026 ConstruMóveis."
+      - "Exibir logo vertical."
+      - "Exibir botão 'Voltar ao topo' com seta para cima."
+    evaluation:
+      status: "implemented"
+      evidence: >
+        Footer renderiza os contatos, horário, copyright, logo vertical
+        transparente e o botão 'Voltar ao topo' com o ícone arrow-up.
+      notes:
+        - "O botão executa onHome, que navega para a Home além de rolar ao topo; ver FIND-08."
+
+non_functional_requirements:
+  - id: "RNF-01"
+    title: "Responsividade"
+    status: "implemented"
+    rules:
+      - "Desktop com navegação completa e grades de múltiplas colunas."
+      - "Tablet até 1050px com menu principal mobile, grades reduzidas e zoom preservado."
+      - "Mobile até 760px com conteúdo em uma coluna, busca no menu, faixa de atalhos oculta e modal adaptado."
+      - "Mobile estreito até 400px com logo e zoom compactados."
+      - "Nenhum texto ou controle pode causar rolagem horizontal involuntária."
+    evaluation:
+      evidence: >
+        O CSS define @media max-width 1050px, 760px e 400px, oculta a navegação
+        desktop em 1050px, oculta a busca do cabeçalho e a faixa de atalhos em
+        760px, reorganiza grids, detalhe, filtros, modal e rodapé, e compacta
+        logo e zoom em 400px. .app usa overflow: hidden.
+      verification_gap: "Não houve validação visual em navegador nesta análise; a avaliação é estática."
+
+  - id: "RNF-02"
+    title: "Acessibilidade"
+    status: "partial"
+    implemented_rules:
+      - "Controles somente com ícone possuem aria-label."
+      - "O menu de categorias e o acordeão usam aria-expanded."
+      - "Imagens informativas têm alt descritivo; imagens decorativas usam alt vazio."
+      - "Foco de teclado visível por outline."
+      - "Ações são <button> e links externos são <a>."
+      - "Interações essenciais funcionam sem depender de hover."
+    gaps:
+      - "O menu mobile e o painel de filtros mobile não expõem aria-expanded/aria-controls (FIND-06)."
+      - "Texto laranja #ff9100 sobre fundo branco tem contraste aproximado de 2,26:1, abaixo de WCAG AA para texto normal (FIND-07)."
+      - "O documento é publicado com lang='en' e título genérico (FIND-03)."
+
+  - id: "RNF-03"
+    title: "Desempenho"
+    status: "implemented"
+    rules:
+      - "Priorizar assets locais e WebP."
+      - "Não adicionar bibliotecas para comportamentos simples."
+      - "Evitar duplicação de imagens grandes."
+      - "Não usar base64 extenso em JSX."
+      - "Preservar renderização estática e filtros em memória."
+    evaluation:
+      evidence: >
+        As imagens de produto são WebP locais em public/assets; não há base64
+        extenso nem bibliotecas extras para carrossel, modal, filtros ou zoom.
+        Os dados e filtros são estáticos em memória. O bundle de produção ficou
+        em 221,13 kB de JS (68,25 kB gzip) e 27,82 kB de CSS (6,64 kB gzip).
+      notes:
+        - "A seção de qualidade usa uma imagem remota do Unsplash; ver FIND-10."
+
+  - id: "RNF-04"
+    title: "Compatibilidade e robustez"
+    status: "implemented"
+    rules:
+      - "pnpm build deve concluir sem erro."
+      - "JSX deve ter tags fechadas e chaves balanceadas."
+      - "Não introduzir APIs privadas ou variáveis secretas."
+      - "Falha de imagem não pode bloquear navegação, busca ou contato."
+      - "Funcionar no Chromium usado pela prévia do Figma Make."
+    evaluation:
+      evidence: >
+        pnpm build concluiu com sucesso. O JSX compilou sem erro de sintaxe, não
+        há segredos no código e as imagens ficam dentro de botões, sem impedir os
+        handlers de navegação ou contato.
+      notes:
+        - "O build não executa typecheck. pnpm exec tsc --noEmit falha com dois erros (FIND-01)."
+
+  - id: "RNF-05"
+    title: "Manutenibilidade"
+    status: "implemented"
+    rules:
+      - "Preferir componentes e classes existentes."
+      - "Manter alterações pequenas e coerentes."
+      - "Não replicar manualmente a lista de categorias."
+      - "Preservar acentos nos textos em português."
+      - "Usar tipos explícitos para estruturas compartilhadas."
+      - "Comentários apenas para decisões não óbvias."
+    evaluation:
+      evidence: >
+        O projeto concentra a aplicação em componentes tipados, deriva categories
+        de products, preserva os textos em português e usa os tokens de :root.
+        O formatter oxfmt não encontrou problemas nos arquivos verificados.
+      notes:
+        - "O campo slides.productId não é consumido e os valores de size dos itens 18 e 24 merecem revisão (FIND-09)."
+
+acceptance_criteria:
+  summary:
+    pass: 23
+    fail: 2
+    not_verified: 1
+  header:
+    - criterion: "'Sobre nós' não quebra linha."
+      status: "pass"
+    - criterion: "'Entre em contato' aparece azul e bold no estado normal."
+      status: "pass"
+    - criterion: "'Entre em contato' fica laranja no hover e não recebe fundo azul."
+      status: "pass"
+    - criterion: "O menu de categorias alterna pelo próprio botão e fecha por clique externo."
+      status: "pass"
+    - criterion: "O controle de zoom respeita passos e limites."
+      status: "pass"
+  catalog:
+    - criterion: "Os 24 produtos aprovados continuam disponíveis."
+      status: "pass"
+    - criterion: "Busca por nome, categoria ou medida retorna itens coerentes."
+      status: "pass"
+    - criterion: "Filtros e busca combinados atualizam o total."
+      status: "pass"
+    - criterion: "O estado vazio aparece quando não há resultado."
+      status: "pass"
+    - criterion: "Fresas e Brocas abrem com filtro correto pela faixa do cabeçalho."
+      status: "pass"
+    - criterion: "Ferramentas abre o catálogo completo pela faixa do cabeçalho."
+      status: "fail"
+      finding: "FIND-02"
+  contact:
+    - criterion: "CTAs abrem o modal."
+      status: "pass"
+    - criterion: "Produto de origem aparece no modal quando aplicável."
+      status: "pass"
+    - criterion: "Nome vazio e celular inválido bloqueiam confirmação."
+      status: "pass"
+    - criterion: "Escape, backdrop e fechar encerram o modal."
+      status: "pass"
+    - criterion: "A confirmação não promete envio real."
+      status: "pass"
+  whatsapp:
+    - criterion: "O botão abre wa.me/55119950015204 em nova aba."
+      status: "pass"
+    - criterion: "A mensagem contém produto ou categoria quando houver contexto."
+      status: "pass"
+    - criterion: "A URL não contém espaços sem codificação."
+      status: "pass"
+  responsiveness:
+    - criterion: "Não há sobreposição no cabeçalho."
+      status: "not_verified"
+      note: "Avaliação estática de CSS; sem captura em navegador."
+    - criterion: "O zoom continua acessível em mobile."
+      status: "pass"
+    - criterion: "Cards, detalhes, filtros, modal e rodapé se adaptam aos breakpoints."
+      status: "pass"
+      note: "Confirmado por inspeção das regras de @media; validação visual pendente."
+  technical:
+    - criterion: "pnpm build passa."
+      status: "pass"
+    - criterion: "Não há erro de TypeScript ou JSX."
+      status: "fail"
+      finding: "FIND-01"
+    - criterion: "Não foram iniciados servidores adicionais."
+      status: "pass"
+    - criterion: "Nenhum segredo foi adicionado ao repositório."
+      status: "pass"
+
+findings:
+  - id: "FIND-01"
+    severity: "high"
+    category: "qualidade-técnica"
+    requirement: "Critérios de aceite > Qualidade técnica > Não há erro de TypeScript ou JSX"
+    title: "Typecheck falha com dois erros em App.tsx"
+    description: >
+      pnpm exec tsc --noEmit falha. Em src/App.tsx:270, o tipo inline
+      { name: IconName size?: number } não separa os membros. Em
+      src/App.tsx:364-367, o cleanup do useEffect retorna o resultado de
+      removeProperty, que é string, incompatível com EffectCallback.
+    impact: >
+      O build Vite passa porque o esbuild remove tipos sem checá-los, mas o
+      critério 'Não há erro de TypeScript' não é atendido.
+    evidence:
+      command: "pnpm exec tsc --noEmit"
+      exit_code: 2
+      errors:
+        - "src/App.tsx(270,53): error TS1005: ';' expected."
+        - "src/App.tsx(364,13): error TS2345: Argument of type '() => () => string' is not assignable to parameter of type 'EffectCallback'."
+    verification: >
+      Após correção temporária dos dois pontos, tsc --noEmit retornou 0,
+      indicando que não há outros erros de tipo. A correção não foi persistida.
+    recommendation: >
+      Adicionar ponto e vírgula entre os membros do tipo e usar corpo de bloco
+      no cleanup do efeito. Incluir 'tsc --noEmit' em um script de verificação
+      ou CI para evitar regressões.
+
+  - id: "FIND-02"
+    severity: "medium"
+    category: "funcional"
+    requirement: "RF-04 e Critérios de aceite > Catálogo"
+    title: "Atalho Ferramentas preserva categoria ativa"
+    description: >
+      O atalho chama onNavigate('catalog') sem contexto. navigate() só altera
+      activeCategory quando recebe um contexto não numérico; portanto, se o
+      catálogo estiver filtrado por Fresas ou Brocas, o atalho Ferramentas
+      mantém o filtro e não exibe o catálogo completo.
+    reproduction:
+      - "Abrir o Catálogo."
+      - "Aplicar o filtro Fresas."
+      - "Clicar em Ferramentas na faixa escura do cabeçalho."
+    expected: "Catálogo completo, com os 24 produtos e sem categoria ativa."
+    actual: "Catálogo continua filtrado por Fresas."
+    recommendation: >
+      No handler do atalho, limpar activeCategory ou criar uma navegação
+      explícita para 'catálogo sem filtros'.
+
+  - id: "FIND-03"
+    severity: "medium"
+    category: "acessibilidade e metadados"
+    requirement: "RNF-02 e identidade em português"
+    title: "Documento publicado com lang='en' e título genérico"
+    description: >
+      O HTML gerado pelo build declara lang='en', usa o título 'Figma Make App'
+      e publica uma descrição em inglês. O conteúdo visível está em português, o
+      que prejudica leitores de tela e a identificação da página.
+    evidence:
+      file: "dist/index.html"
+      observed:
+        html_lang: "en"
+        title: "Figma Make App"
+        description: "Provides a professional institutional website prototype that showcases company information and branding, enhancing online presence and user engagement."
+      cause: >
+        .figma/make/site.json não define language, title nem description em
+        português; index.html contém apenas os placeholders do plugin.
+    recommendation: >
+      Definir language 'pt-BR' e title/description em português no site.json, ou
+      preencher o shell HTML com os valores corretos.
+
+  - id: "FIND-04"
+    severity: "low"
+    category: "usabilidade"
+    requirement: "RF-06.5 e RF-07.7"
+    title: "Ação 'Limpar filtros' não limpa a busca"
+    description: >
+      No estado vazio, o botão 'Limpar filtros' chama setActiveCategory('').
+      Quando o vazio foi causado apenas por uma busca sem resultados, o termo
+      permanece e o botão não produz efeito. Além disso, 'Limpar categoria'
+      aparece quando só há busca ativa, mas não altera a busca.
+    reproduction:
+      - "Digitar um termo sem correspondência na busca do cabeçalho e enviar."
+      - "No estado vazio do catálogo, clicar em 'Limpar filtros'."
+    expected: "Catálogo volta a exibir todos os produtos."
+    actual: "O termo de busca permanece e o estado vazio continua."
+    recommendation: >
+      Separar as ações: exibir 'Limpar categoria' apenas quando houver categoria
+      e fazer 'Limpar filtros' limpar categoria e busca de forma explícita.
+
+  - id: "FIND-05"
+    severity: "low"
+    category: "funcional"
+    requirement: "RF-08.5"
+    title: "'Ver catálogo completo' pode herdar busca não submetida"
+    description: >
+      O CTA chama onCatalog() sem limpar search. Se o visitante digitar um termo
+      no campo de busca do cabeçalho e, sem enviar, clicar no CTA da Home, o
+      catálogo abre filtrado pelo termo em vez de mostrar todos os produtos.
+    reproduction:
+      - "Digitar 'fresa' no campo de busca do cabeçalho, sem enviar."
+      - "Na Home, clicar em 'Ver catálogo completo'."
+    expected: "Os 24 produtos são exibidos."
+    actual: "O catálogo abre filtrado pela busca residual."
+    recommendation: >
+      Definir uma navegação de 'catálogo completo' que limpe search e
+      activeCategory, mantendo a busca apenas quando acionada pelo formulário
+      de busca.
+
+  - id: "FIND-06"
+    severity: "low"
+    category: "acessibilidade"
+    requirement: "RNF-02 > Estados expansíveis devem usar aria-expanded"
+    title: "Menu mobile e filtros mobile sem aria-expanded"
+    description: >
+      O botão do menu mobile (mobile-menu-button) e o botão 'Filtrar produtos'
+      (mobile-filter-button) alternam painéis visíveis, mas não expõem
+      aria-expanded nem aria-controls. O menu de categorias e o acordeão do
+      detalhe implementam aria-expanded corretamente.
+    recommendation: >
+      Adicionar aria-expanded e aria-controls aos dois botões e ids nos painéis
+      controlados.
+
+  - id: "FIND-07"
+    severity: "low"
+    category: "acessibilidade"
+    requirement: "RNF-02 > Contraste"
+    title: "Laranja sobre branco tem contraste insuficiente"
+    description: >
+      O token #ff9100 é usado como cor de texto em .eyebrow e
+      .product-category sobre fundo branco. O contraste calculado é
+      aproximadamente 2,26:1, abaixo de 4,5:1 (WCAG AA) para texto normal e
+      também abaixo de 3:1 para texto grande.
+    recommendation: >
+      Usar uma variante mais escura do laranja para texto, reservar #ff9100 para
+      fundos e ícones grandes, ou adicionar fundo que garanta contraste.
+
+  - id: "FIND-08"
+    severity: "low"
+    category: "usabilidade"
+    requirement: "RF-13 e RF-01.7"
+    title: "'Voltar ao topo' navega para a Home"
+    description: >
+      O botão do rodapé usa onHome, que chama navigate('home'), alterando a tela
+      e limpando busca e categoria. O rótulo sugere apenas rolar a tela atual
+      até o topo.
+    recommendation: >
+      Usar window.scrollTo({ top: 0, behavior: 'smooth' }) sem trocar de tela,
+      preservando o estado atual.
+
+  - id: "FIND-09"
+    severity: "low"
+    category: "dados"
+    requirement: "Seção 5 > Modelo de dados > size"
+    title: "Medida/perfil genérico em itens do catálogo"
+    description: >
+      O campo size deve indicar medida, perfil ou aplicação resumida. O produto
+      id 18 ('Fresar30 – Arredondador') usa size 'Fresas', repetindo a
+      categoria; o id 24 ('Cola âmbar') usa 'Adesivo âmbar', que descreve o
+      tipo. Nenhum dos dois informa medida, perfil ou aplicação.
+    affected_ids:
+      - 18
+      - 24
+    recommendation: >
+      Revisar esses valores com o conteúdo aprovado, indicando o perfil do
+      arredondador e a aplicação da cola.
+
+  - id: "FIND-10"
+    severity: "info"
+    category: "desempenho"
+    requirement: "RNF-03 > Priorizar assets locais e WebP"
+    title: "Imagem remota na seção de qualidade"
+    description: >
+      A seção 'Por que é importante comprar peças de qualidade?' carrega uma
+      imagem do Unsplash. A diretriz prioriza assets locais e WebP; a dependência
+      externa pode atrasar ou falhar em ambientes sem rede.
+    recommendation: >
+      Migrar a imagem para public/assets em WebP otimizado e usar o mesmo alt
+      descritivo.
+
+known_limitations:
+  - "A navegação não usa URLs distintas nem React Router; atualizar a página reinicia tela, busca, filtros e zoom."
+  - "O formulário não envia dados; a confirmação é apenas local."
+  - "Não existe banco de dados, CMS ou painel administrativo."
+  - "O endereço do rodapé permanece 'Dados a confirmar'."
+  - "As imagens representam famílias de ferramentas, não cada variação dimensional."
+  - "O controle de zoom usa a propriedade CSS zoom, adequada ao Chromium da prévia."
+  - "Não há testes automatizados no repositório."
+  - "O typecheck não faz parte do script de build; por isso os erros de TypeScript não bloqueiam pnpm build."
+
+verification:
+  environment:
+    node: "v24.14.0 no ambiente de verificação"
+    pnpm: "12.25.1 via Corepack; o projeto fixa 10.34.3 no .mise.toml"
+    dependencies: "instaladas com pnpm install --frozen-lockfile"
+    additional_servers: "nenhum servidor de desenvolvimento foi iniciado"
+  executed:
+    - id: "V-01"
+      command: "pnpm build"
+      status: "pass"
+      result: >
+        Vite 8.1.7 transformou 16 módulos e gerou dist com robots.txt,
+        index.html, CSS e JS. Build concluído em 448ms.
+      artifacts:
+        js_gzip_kb: 68.25
+        css_gzip_kb: 6.64
+    - id: "V-02"
+      command: "pnpm exec tsc --noEmit"
+      status: "fail"
+      result: "2 erros de TypeScript em src/App.tsx (FIND-01)."
+    - id: "V-03"
+      command: "pnpm exec oxfmt --check src/App.tsx src/index.css"
+      status: "pass"
+      result: "Todos os arquivos verificados usam a formatação esperada."
+    - id: "V-04"
+      command: "inspeção estática de requisitos funcionais, CSS e acessibilidade"
+      status: "pass"
+      result: "Requisitos e breakpoints conferidos contra AGENTS.md; achados registrados."
+  not_executed:
+    - "Teste visual no painel do Figma Make."
+    - "Teste em dispositivos ou emulações de viewport reais."
+    - "Auditoria automatizada de acessibilidade com axe ou Lighthouse."
+    - "Testes automatizados de fluxo (não existem no repositório)."
+
+next_actions:
+  - priority: "P0"
+    action: "Corrigir os dois erros de TypeScript e incluir tsc --noEmit no fluxo de verificação."
+    findings:
+      - "FIND-01"
+  - priority: "P1"
+    action: "Corrigir o atalho Ferramentas e as navegações de catálogo completo para limpar filtros e busca quando necessário."
+    findings:
+      - "FIND-02"
+      - "FIND-05"
+  - priority: "P1"
+    action: "Definir lang, title e description em português no site.json."
+    findings:
+      - "FIND-03"
+  - priority: "P2"
+    action: "Ajustar limpeza de filtros, aria-expanded, contraste e o comportamento de voltar ao topo."
+    findings:
+      - "FIND-04"
+      - "FIND-06"
+      - "FIND-07"
+      - "FIND-08"
+  - priority: "P2"
+    action: "Revisar os campos size dos itens 18 e 24 e migrar a imagem remota para um asset local WebP."
+    findings:
+      - "FIND-09"
+      - "FIND-10"

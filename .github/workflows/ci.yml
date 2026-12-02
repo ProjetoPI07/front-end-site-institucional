@@ -1,0 +1,14 @@
+name: Verificar site
+on: [push, pull_request]
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { lfs: true }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - run: corepack pnpm install --frozen-lockfile
+      - run: corepack pnpm verify
+      - run: corepack pnpm exec playwright install --with-deps chromium
+      - run: corepack pnpm test:e2e
